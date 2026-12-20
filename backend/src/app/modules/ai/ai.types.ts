@@ -1,4 +1,5 @@
 import { Types } from "mongoose";
+import { AdminInsightArtifact } from "./ai.admin.types";
 import {
   AiFeedbackRating,
   AiRunMode,
@@ -57,7 +58,7 @@ export interface AiStoredMessage {
   role: "user" | "assistant";
   content: string;
   runId?: string | null;
-  artifact?: RecommendationArtifact | null;
+  artifact?: RecommendationArtifact | AdminInsightArtifact | null;
   tools?: AiStoredToolCall[];
   createdAt: Date;
 }
@@ -84,7 +85,7 @@ export interface IAiRun {
   status: AiRunStatus;
   model: string;
   toolCalls: AiStoredToolCall[];
-  artifact?: RecommendationArtifact | null;
+  artifact?: RecommendationArtifact | AdminInsightArtifact | null;
   errorCode?: string | null;
   errorMessage?: string | null;
   promptTokens: number;

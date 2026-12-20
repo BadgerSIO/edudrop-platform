@@ -12,6 +12,8 @@ const MODE_INSTRUCTIONS: Record<AiRunMode, string> = {
     "The donor wants to understand their giving. Always call get_my_impact first, summarize only the numbers and schools returned by that tool, and if you suggest next opportunities, research them with the search tools and call emit_recommendations.",
   general:
     "Use the available tools whenever the question involves EduDrop schools, campus needs, products, prices, or the donor's own giving. Emit recommendation cards when you surface concrete options.",
+  admin_ops:
+    "Admin operations runs use the dedicated Admin Copilot prompt and admin-scoped tools.",
 };
 
 export function buildDonorSystemPrompt({

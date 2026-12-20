@@ -11,6 +11,10 @@ function formatSegment(str: string): string {
     return `ORDER-${orderMatch[1]}`;
   }
 
+  if (str === "ai-ops") {
+    return "AI Ops";
+  }
+
   // Fallback for legacy 24-hex ObjectIds so Breadcrumbs never dump raw database PKs
   if (/^[a-f\d]{24}$/i.test(str)) {
     return `#${str.slice(-6).toUpperCase()}`;

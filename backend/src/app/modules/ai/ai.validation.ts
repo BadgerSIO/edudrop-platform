@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { AI_LIMITS, AI_RUN_MODES } from "./ai.constants";
+import { ADMIN_OPS_RANGES } from "./ai.admin.constants";
+import { AI_LIMITS, DONOR_RUN_MODES } from "./ai.constants";
 
 const objectIdString = z
   .string()
@@ -10,12 +11,27 @@ export const AiValidation = {
   createRunZodSchema: z.object({
     body: z.object({
       conversationId: objectIdString.optional(),
-      mode: z.enum(AI_RUN_MODES).optional(),
+      mode: z.enum(DONOR_RUN_MODES).optional(),
       message: z
         .string()
         .trim()
         .min(1, "Message is required")
         .max(AI_LIMITS.maxMessageLength, "Message is too long"),
+    }),
+  }),
+  adminRunZodSchema: z.object({
+    body: z.object({
+      conversationId: objectIdString.optional(),
+      message: z
+        .string()
+        .trim()
+        .min(1, "Message is required")
+        .max(AI_LIMITS.maxMessageLength, "Message is too long"),
+    }),
+  }),
+  adminOverviewZodSchema: z.object({
+    query: z.object({
+      range: z.enum(ADMIN_OPS_RANGES).optional(),
     }),
   }),
   submitFeedbackZodSchema: z.object({

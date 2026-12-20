@@ -32,7 +32,7 @@ function renderInline(text: string): React.ReactNode[] {
   });
 }
 
-function MessageBody({ content }: { content: string }) {
+export function MessageBody({ content }: { content: string }) {
   const lines = content.replace(/\r\n/g, "\n").split("\n");
   const blocks: React.ReactNode[] = [];
   const bulletBuffer: string[] = [];
@@ -96,7 +96,7 @@ function MessageBody({ content }: { content: string }) {
   return <>{blocks}</>;
 }
 
-function TypingDots() {
+export function TypingDots() {
   return (
     <span
       className="inline-flex items-center gap-1.5 py-1 text-xs text-text-muted"

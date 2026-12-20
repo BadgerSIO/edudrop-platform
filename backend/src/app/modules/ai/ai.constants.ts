@@ -1,4 +1,15 @@
-export const AI_RUN_MODES = ["donor_search", "donor_impact", "general"] as const;
+export const DONOR_RUN_MODES = [
+  "donor_search",
+  "donor_impact",
+  "general",
+] as const;
+
+export type DonorRunMode = (typeof DONOR_RUN_MODES)[number];
+
+export const AI_RUN_MODES = [
+  ...DONOR_RUN_MODES,
+  "admin_ops",
+] as const;
 
 export type AiRunMode = (typeof AI_RUN_MODES)[number];
 
