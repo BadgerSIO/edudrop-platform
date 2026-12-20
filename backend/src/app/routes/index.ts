@@ -14,6 +14,7 @@ import { BursarRoutes } from "../modules/bursar/bursar.route";
 import { NotificationRoutes } from "../modules/notification/notification.route";
 import { CMSRoutes } from "../modules/cms/cms.route";
 import { UserRoutes } from "../modules/user/user.route";
+import { AiRoutes } from "../modules/ai/ai.route";
 
 const router = express.Router();
 router.use(demoGuard);
@@ -73,6 +74,10 @@ const moduleRoutes = [
   {
     path: "/notification",
     route: NotificationRoutes,
+  },
+  {
+    path: "/ai",
+    route: AiRoutes,
   },
 ];
 

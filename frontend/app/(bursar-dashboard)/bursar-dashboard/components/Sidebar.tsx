@@ -2,7 +2,7 @@
 import { useAuthContext } from "@/app/context/AuthContext";
 import useAuth from "@/app/hooks/useAuth";
 import { ISubmissions } from "@/app/types/submission";
-import { User, ShoppingBag, Inbox, LogOut, Lock, School } from "lucide-react";
+import { User, ShoppingBag, Inbox, LogOut, Lock, School, Sparkles } from "lucide-react";
 import BrandLogo from "@/app/sharedComponents/ui/BrandLogo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -92,6 +92,29 @@ const Sidebar = ({
                   <span className="hidden lg:inline truncate">School Profile</span>
                   {pathname.startsWith("/bursar-dashboard/school-profile") && (
                     <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  )}
+                </Link>
+              </li>
+
+              {/* AI Intake Agent */}
+              <li>
+                <Link
+                  href="/bursar-dashboard/intake"
+                  className={`group flex items-center justify-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium transition-all lg:justify-start lg:px-3.5 ${
+                    pathname.startsWith("/bursar-dashboard/intake")
+                      ? "bg-surface-forest font-semibold text-white shadow-sm"
+                      : "text-text-body hover:bg-surface-bento/70 hover:text-text-ink"
+                  }`}
+                  title="AI Intake Agent"
+                >
+                  <Sparkles className="h-5 w-5 shrink-0" />
+                  <span className="hidden lg:inline truncate">AI Intake</span>
+                  {pathname.startsWith("/bursar-dashboard/intake") ? (
+                    <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  ) : (
+                    <span className="ml-auto hidden rounded-full bg-brand-lime px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-surface-forest lg:inline-flex">
+                      New
+                    </span>
                   )}
                 </Link>
               </li>

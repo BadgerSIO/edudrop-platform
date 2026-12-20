@@ -1,6 +1,6 @@
 "use client";
 import useAuth from "@/app/hooks/useAuth";
-import { User, ShoppingBag, LogOut } from "lucide-react";
+import { User, ShoppingBag, LogOut, Sparkles } from "lucide-react";
 import BrandLogo from "@/app/sharedComponents/ui/BrandLogo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -14,6 +14,7 @@ const Sidebar = () => {
     pathname === "/donar-dashboard" ||
     pathname.startsWith("/donar-dashboard/update-profile");
   const isOrdersActive = pathname.startsWith("/donar-dashboard/my-orders");
+  const isCopilotActive = pathname.startsWith("/donar-dashboard/copilot");
 
   return (
     <aside className="relative z-30 col-start-1 row-span-3 w-[72px] min-w-[72px] max-w-[72px] lg:w-[260px] lg:min-w-[260px] lg:max-w-[260px] shrink-0 border-r border-border-subtle bg-white">
@@ -72,6 +73,29 @@ const Sidebar = () => {
                   <span className="hidden lg:inline truncate">My Orders</span>
                   {isOrdersActive && (
                     <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  )}
+                </Link>
+              </li>
+
+              {/* AI Copilot */}
+              <li>
+                <Link
+                  href="/donar-dashboard/copilot"
+                  className={`group flex items-center justify-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium transition-all lg:justify-start lg:px-3.5 ${
+                    isCopilotActive
+                      ? "bg-surface-forest font-semibold text-white shadow-sm"
+                      : "text-text-body hover:bg-surface-bento/70 hover:text-text-ink"
+                  }`}
+                  title="AI Copilot"
+                >
+                  <Sparkles className="h-5 w-5 shrink-0" />
+                  <span className="hidden lg:inline truncate">AI Copilot</span>
+                  {isCopilotActive ? (
+                    <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  ) : (
+                    <span className="ml-auto hidden rounded-full bg-brand-lime px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-surface-forest lg:inline-flex">
+                      New
+                    </span>
                   )}
                 </Link>
               </li>

@@ -7,11 +7,15 @@ import {
   resetDatabaseToSeed,
   sweepOrphanedLiveUploads,
 } from "./helper/seedHelper";
+import { runAiMaintenance } from "./app/modules/ai/ai.maintenance";
 
 let server: Server;
 let demoResetTimer: NodeJS.Timeout | null = null;
 let orphanCleanupTimer: NodeJS.Timeout | null = null;
+let aiMaintenanceTimer: NodeJS.Timeout | null = null;
 let isShuttingDown = false;
+
+const AI_MAINTENANCE_INTERVAL_MS = 15 * 60 * 1000;
 
 const clearBackgroundTimers = () => {
   if (demoResetTimer) {
@@ -21,6 +25,10 @@ const clearBackgroundTimers = () => {
   if (orphanCleanupTimer) {
     clearInterval(orphanCleanupTimer);
     orphanCleanupTimer = null;
+  }
+  if (aiMaintenanceTimer) {
+    clearInterval(aiMaintenanceTimer);
+    aiMaintenanceTimer = null;
   }
 };
 
@@ -123,6 +131,28 @@ async function bootstrap() {
       }, DEFAULT_ORPHAN_GRACE_MS);
       orphanCleanupTimer.unref();
     }
+
+    const runAiMaintenanceSafely = async () => {
+      try {
+        const summary = await runAiMaintenance();
+        if (
+          summary.deletedAuditLogs > 0 ||
+          summary.finalizedStaleRuns > 0
+        ) {
+          console.log(
+            `[AI Maintenance] Pruned ${summary.deletedAuditLogs} old audit log(s), finalized ${summary.finalizedStaleRuns} stale AI run(s)`
+          );
+        }
+      } catch (error) {
+        console.error("[AI Maintenance] Periodic maintenance failed:", error);
+      }
+    };
+
+    void runAiMaintenanceSafely();
+    aiMaintenanceTimer = setInterval(() => {
+      void runAiMaintenanceSafely();
+    }, AI_MAINTENANCE_INTERVAL_MS);
+    aiMaintenanceTimer.unref();
 
     const port = config.port || 5000;
     server = app.listen(port, () => {

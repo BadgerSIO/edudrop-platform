@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   ChevronDown,
+  Sparkles,
 } from "lucide-react";
 import BrandLogo from "@/app/sharedComponents/ui/BrandLogo";
 import Link from "next/link";
@@ -313,6 +314,29 @@ const Sidebar = ({
                   <span className="hidden lg:inline truncate">Site Content</span>
                   {pathname.startsWith("/dashboard/site-content") && (
                     <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  )}
+                </Link>
+              </li>
+
+              {/* AI Ops */}
+              <li>
+                <Link
+                  href="/dashboard/ai-ops"
+                  className={`group flex items-center justify-center gap-3 rounded-xl px-2.5 py-2.5 text-sm font-medium transition-all lg:justify-start lg:px-3.5 ${
+                    pathname.startsWith("/dashboard/ai-ops")
+                      ? "bg-surface-forest font-semibold text-white shadow-sm"
+                      : "text-text-body hover:bg-surface-bento/70 hover:text-text-ink"
+                  }`}
+                  title="AI Ops"
+                >
+                  <Sparkles className="h-5 w-5 shrink-0" />
+                  <span className="hidden lg:inline truncate">AI Ops</span>
+                  {pathname.startsWith("/dashboard/ai-ops") ? (
+                    <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-brand-lime lg:block shrink-0" />
+                  ) : (
+                    <span className="ml-auto hidden rounded-full bg-brand-lime px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide text-surface-forest lg:inline-flex">
+                      New
+                    </span>
                   )}
                 </Link>
               </li>
