@@ -39,6 +39,11 @@ const SAFE_SANDBOX_MUTATIONS: Array<{ method: string; pattern: RegExp }> = [
   // EduDrop Copilot runs, approvals & feedback (scoped to the authenticated user/server-side validation)
   { method: "POST", pattern: /^\/ai\/runs$/ },
   { method: "POST", pattern: /^\/ai\/feedback$/ },
+
+  // Bursar Intake Agent drafts (in-memory document upload; bursar-scoped, no sheet writes)
+  { method: "POST", pattern: /^\/ai\/bursar\/intake\/extract$/ },
+  { method: "PATCH", pattern: /^\/ai\/bursar\/intake\/[a-f\d]{24}$/i },
+  { method: "POST", pattern: /^\/ai\/bursar\/intake\/[a-f\d]{24}\/approve$/i },
 ];
 
 const DEMO_MESSAGES = {

@@ -3,11 +3,14 @@ import verifyJWT from "../../middleware/verifyJWT";
 import requireRole from "../../middleware/requireRole";
 import validateRequest from "../../middleware/validateRequest";
 import { AiController } from "./ai.controller";
+import { AiIntakeRoutes } from "./ai.intake.route";
 import { AiValidation } from "./ai.validation";
 
 const router = express.Router();
 
 router.get("/health", AiController.getHealth);
+
+router.use("/bursar/intake", AiIntakeRoutes);
 
 router.post(
   "/runs",

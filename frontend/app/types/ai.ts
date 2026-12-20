@@ -81,3 +81,137 @@ export interface AiMessage {
   steps?: AiStep[];
   error?: AiMessageError | null;
 }
+
+/* ------------------------------------------------------------------ */
+/* Bursar Intake Agent (Phase 2)                                       */
+/* ------------------------------------------------------------------ */
+
+export type AiIntakeSourceType = "image" | "pdf" | "text";
+
+export type AiIntakeDocumentType =
+  | "supply_request"
+  | "purchase_order"
+  | "wishlist"
+  | "invoice"
+  | "other";
+
+export type AiIntakePriority = "high" | "medium" | "low";
+
+export type AiIntakeStatus = "draft" | "approved";
+
+export type AiIntakeMatchConfidence = "high" | "medium" | "low" | "none";
+
+export type AiIntakeMatchSource =
+  | "ai_catalog"
+  | "catalog_fallback"
+  | "manual"
+  | "unmatched";
+
+export interface AiIntakeCatalogOption {
+  slug: string;
+  title: string;
+  price: number;
+  priceLabel: string;
+  category: string;
+  packagingType: string;
+  quantityPerCase: number | null;
+  productImage: string | null;
+}
+
+export interface AiIntakeDraftItem {
+  id: string;
+  description: string;
+  quantity: number;
+  unit: string;
+  priority: AiIntakePriority;
+  notes: string;
+  catalogSlug: string | null;
+  productTitle: string | null;
+  productImage: string | null;
+  category: string | null;
+  packagingType: string | null;
+  quantityPerCase: number | null;
+  unitPrice: number | null;
+  lineTotal: number | null;
+  matchConfidence: AiIntakeMatchConfidence;
+  matchSource: AiIntakeMatchSource;
+  needsReview: boolean;
+  matchReason: string | null;
+}
+
+export interface AiIntakeTotals {
+  itemCount: number;
+  matchedItemCount: number;
+  needsReviewCount: number;
+  unmatchedItemCount: number;
+  totalQuantity: number;
+  estimatedTotal: number;
+}
+
+export interface AiIntakeDraft {
+  id: string;
+  title: string;
+  documentType: AiIntakeDocumentType;
+  summary: string;
+  requestedBy: string;
+  neededBy: string;
+  notes: string;
+  status: AiIntakeStatus;
+  reference: string | null;
+  source: {
+    type: AiIntakeSourceType;
+    fileName: string | null;
+    mimeType: string | null;
+    sizeBytes: number | null;
+    previewText: string | null;
+  };
+  school: {
+    id: string;
+    name: string;
+    slug: string;
+  };
+  items: AiIntakeDraftItem[];
+  totals: AiIntakeTotals;
+  createdByName: string | null;
+  approvedByName: string | null;
+  approvedAt: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AiIntakeDraftSummary {
+  id: string;
+  title: string;
+  status: AiIntakeStatus;
+  reference: string | null;
+  documentType: AiIntakeDocumentType;
+  summary: string;
+  sourceType: AiIntakeSourceType;
+  sourceFileName: string | null;
+  schoolName: string;
+  schoolSlug: string;
+  itemCount: number;
+  matchedItemCount: number;
+  needsReviewCount: number;
+  estimatedTotal: number;
+  createdAt: string;
+  updatedAt: string;
+  approvedAt: string | null;
+}
+
+export interface AiIntakeUpdatePayload {
+  title: string;
+  requestedBy: string;
+  neededBy: string;
+  notes: string;
+  items: Array<{
+    id?: string;
+    description: string;
+    quantity: number;
+    unit: string;
+    priority: AiIntakePriority;
+    notes: string;
+    catalogSlug: string | null;
+    matchConfirmed: boolean;
+  }>;
+}
