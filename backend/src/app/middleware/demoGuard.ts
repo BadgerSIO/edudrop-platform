@@ -35,6 +35,10 @@ const SAFE_SANDBOX_MUTATIONS: Array<{ method: string; pattern: RegExp }> = [
   { method: "PATCH", pattern: /^\/notification\/mark-all-read$/ },
   { method: "PATCH", pattern: /^\/notification\/[^/]+$/ },
   { method: "DELETE", pattern: /^\/notification\/[^/]+$/ },
+
+  // EduDrop Copilot runs, approvals & feedback (scoped to the authenticated user/server-side validation)
+  { method: "POST", pattern: /^\/ai\/runs$/ },
+  { method: "POST", pattern: /^\/ai\/feedback$/ },
 ];
 
 const DEMO_MESSAGES = {

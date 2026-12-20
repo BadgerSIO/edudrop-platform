@@ -14,6 +14,7 @@
 - **Direct Product Sponsorship & Cart**: Sponsor cases of EduDrop Spring Water, hot & cold classroom dispensers, sanitizers, and paper supplies (`/products`, `/products/[slug]`) with one-time or monthly recurring contributions.
 - **Self-Contained Sandbox Checkout & PDF Invoices**: Complete one-time and recurring sponsorships (`/checkout`, `/transaction`, `/monthly-transaction`) seamlessly without external payment gateway credentials, and download formatted PDF invoices (`jsPDF`).
 - **Donor Dashboard (`/donar-dashboard`)**: View verified sponsorship impact KPIs, school support allocation charts, upcoming monthly renewals, order tracking (`Pending` → `Processing` → `On the way` → `Received`), profile management, and downloadable PDF invoices.
+- **EduDrop Copilot (`/donar-dashboard/copilot`)**: Role-aware donor AI assistant with SSE-streamed answers, a live tool-execution timeline, database-verified recommendation cards (schools, campus needs, catalog products), and persisted thumbs up/down feedback. Tool calls are scoped to the signed-in donor and recommendations are resolved server-side before rendering.
 - **Bursar Portal (`/bursar-dashboard`)**: Monitor verified campus funding totals, incoming shipment pipeline stages, and Campus Needs fulfillment progress alongside profile/gallery editing, order confirmation, and the school inbox.
 - **Admin Console (`/dashboard`)**: Executive analytics dashboard (KPI strip, `All Active`/`12M`/`6M` Sponsorship Volume Trend, Order Pipeline Donut, ranked `By School`/`By Category` allocation charts, and latest orders) plus full management for partner schools, bursars, catalog products, categories, orders, user accounts, form submissions, **Site Content CMS (`/dashboard/site-content`)**, and **Platform Settings (`/dashboard/settings`)**.
 - **In-App Notifications & Portfolio Demo Guard**: Polling notification bell with unread counts and read/dismiss controls; production `demoGuard` middleware with **1-Click Tabbed Demo Sign-In** (`Donor`, `Bursar`, `Admin`), scheduled database/upload resets, and passkey-protected **Owner Mode** unlock.
@@ -23,7 +24,7 @@
 ## Tech Stack
 
 - **Frontend (`frontend/`)**: Next.js 16 (App Router, `proxy.ts`), React 19, TypeScript, Tailwind CSS v4, Radix UI, TanStack React Query & React Table, React Hook Form, ApexCharts, jsPDF.
-- **Backend (`backend/`)**: Node.js (`>=20 <25`), Express, TypeScript, MongoDB & Mongoose 8, JWT Authentication (`jsonwebtoken` / `jose`), Multer + Sharp (`.webp` image optimization & EXIF stripping), Nodemailer, Zod validation, Phusion Passenger (`app.js`).
+- **Backend (`backend/`)**: Node.js (`>=20 <25`), Express, TypeScript, MongoDB & Mongoose 8, JWT Authentication (`jsonwebtoken` / `jose`), Multer + Sharp (`.webp` image optimization & EXIF stripping), Nodemailer, Zod validation, Phusion Passenger (`app.js`), and Google Gemini REST (`streamGenerateContent` SSE + function calling) for EduDrop Copilot.
 - **Database Seed (`backend/seed/`)**: **13** pre-populated MongoDB collection snapshots with fictional US partner schools, USD product catalog, CMS content, notifications, and sanitized demo accounts.
 
 ---
@@ -39,7 +40,7 @@
 │   ├── scripts/              # Deployment automation (cpanel-auto-deploy.sh)
 │   ├── seed/                 # 13 sanitized MongoDB JSON seed collections
 │   ├── src/
-│   │   ├── app/modules/      # Feature modules (admin, auth, bursar, category, cms, donar,
+│   │   ├── app/modules/      # Feature modules (admin, ai, auth, bursar, category, cms, donar,
 │   │   │                     # notification, order, product, school, schoolInbox, schoolInfo,
 │   │   │                     # submissions, user)
 │   │   ├── config/           # Environment & runtime mode configuration
@@ -75,7 +76,9 @@ cp .env.example .env
 npm install
 ```
 
-Configure `backend/.env` as needed (defaults to `PORT=5000` and `DATABASE_URL=mongodb://127.0.0.1:27017/edudrop`). See `backend/.env.example` for optional production settings (`CORS_ORIGINS`, `ALLOW_VERCEL_PREVIEWS`, `DEMO_MODE`, `DEMO_RESET_INTERVAL_MINUTES`, `OWNER_BYPASS_KEY`, `CRON_SECRET`, and `SMTP_*`).
+Configure `backend/.env` as needed (defaults to `PORT=5000` and `DATABASE_URL=mongodb://127.0.0.1:27017/edudrop`). See `backend/.env.example` for optional production settings (`CORS_ORIGINS`, `ALLOW_VERCEL_PREVIEWS`, `DEMO_MODE`, `DEMO_RESET_INTERVAL_MINUTES`, `OWNER_BYPASS_KEY`, `CRON_SECRET`, and `SMTP_*`) and AI Copilot credentials.
+
+To enable **EduDrop Copilot** (`/donar-dashboard/copilot`, `/api/v1/ai/*`), set `GEMINI_API_KEY` in `backend/.env` and optionally override `GEMINI_MODEL` (defaults to `gemini-3.5-flash-lite`). The key stays server-side only. Without a key, all non-AI routes work normally and Copilot run requests return a clear configuration error (`503`).
 
 To seed the database with the **13** pre-configured collections in `backend/seed/`:
 

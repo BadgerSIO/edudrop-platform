@@ -47,4 +47,8 @@ export default {
     pass: process.env.SMTP_PASS,
     from: process.env.MAIL_FROM || "no-reply@edudrop.org",
   },
+  gemini: {
+    apiKey: process.env.GEMINI_API_KEY?.trim() || "",
+    model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+  },
 };

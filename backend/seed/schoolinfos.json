@@ -97,7 +97,30 @@
     "updatedAt": {
       "$date": "2025-03-01T12:00:00.000Z"
     },
-    "__v": 0
+    "__v": 0,
+    "campusNeeds": [
+      {
+        "itemTitle": "Hot & Cold Classroom Water Dispenser",
+        "productSlug": "bleach",
+        "targetQuantity": 8,
+        "fulfilledQuantity": 3,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "500 mL Spring Water (Case of 24)",
+        "productSlug": "500-ml-spring-water",
+        "targetQuantity": 40,
+        "fulfilledQuantity": 14,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "Multi-Fold Classroom Paper Towels (Case)",
+        "productSlug": "paper-towel",
+        "targetQuantity": 20,
+        "fulfilledQuantity": 9,
+        "priority": "medium"
+      }
+    ]
   },
   {
     "_id": {
@@ -197,7 +220,30 @@
     "updatedAt": {
       "$date": "2025-03-01T12:00:00.000Z"
     },
-    "__v": 0
+    "__v": 0,
+    "campusNeeds": [
+      {
+        "itemTitle": "Gentle Classroom Surface Sanitizer",
+        "productSlug": "baby-powder-sanitizer",
+        "targetQuantity": 25,
+        "fulfilledQuantity": 12,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "1.5 Liter Spring Water (Case of 12)",
+        "productSlug": "15-liter-spring-water",
+        "targetQuantity": 30,
+        "fulfilledQuantity": 8,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "Hot & Cold Classroom Water Dispenser",
+        "productSlug": "bleach",
+        "targetQuantity": 6,
+        "fulfilledQuantity": 1,
+        "priority": "medium"
+      }
+    ]
   },
   {
     "_id": {
@@ -297,7 +343,30 @@
     "updatedAt": {
       "$date": "2025-03-01T12:00:00.000Z"
     },
-    "__v": 0
+    "__v": 0,
+    "campusNeeds": [
+      {
+        "itemTitle": "5 Liter Classroom Jugs (Case of 3)",
+        "productSlug": "5-liter-spring-water",
+        "targetQuantity": 24,
+        "fulfilledQuantity": 5,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "Heavy-Duty Water Bottle Stand",
+        "productSlug": "car-wash-wax",
+        "targetQuantity": 12,
+        "fulfilledQuantity": 4,
+        "priority": "medium"
+      },
+      {
+        "itemTitle": "Recycled Classroom Copy & Printing Paper (Case)",
+        "productSlug": "printing-paper",
+        "targetQuantity": 18,
+        "fulfilledQuantity": 7,
+        "priority": "medium"
+      }
+    ]
   },
   {
     "_id": {
@@ -397,6 +466,29 @@
     "updatedAt": {
       "$date": "2025-03-01T12:00:00.000Z"
     },
-    "__v": 0
+    "__v": 0,
+    "campusNeeds": [
+      {
+        "itemTitle": "Manual Pump Water Dispenser",
+        "productSlug": "bowl-cleaner",
+        "targetQuantity": 10,
+        "fulfilledQuantity": 2,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "1.5 Liter Spring Water (Case of 12)",
+        "productSlug": "15-liter-spring-water",
+        "targetQuantity": 28,
+        "fulfilledQuantity": 11,
+        "priority": "high"
+      },
+      {
+        "itemTitle": "Compostable Paper Cone Cups (Case of 1,000)",
+        "productSlug": "industrial-toilet-tissue",
+        "targetQuantity": 30,
+        "fulfilledQuantity": 10,
+        "priority": "low"
+      }
+    ]
   }
 ]
