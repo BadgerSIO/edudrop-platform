@@ -39,6 +39,25 @@ export const AI_LIMITS = {
   heartbeatMs: 12000,
 } as const;
 
+export const AI_HARDENING = {
+  auditRetentionDays: 180,
+  staleRunThresholdMs: 165000,
+  runSlotTtlMs: 120000,
+  maxTrackedKeys: 5000,
+  rateLimitSweepIntervalMs: 60000,
+  maxRateLimitWindowMs: 5 * 60 * 1000,
+  rateLimits: {
+    donorRun: { limit: 12, windowMs: 60 * 1000 },
+    donorRead: { limit: 60, windowMs: 60 * 1000 },
+    feedback: { limit: 20, windowMs: 60 * 1000 },
+    adminRun: { limit: 10, windowMs: 60 * 1000 },
+    adminRead: { limit: 60, windowMs: 60 * 1000 },
+    intakeExtract: { limit: 10, windowMs: 5 * 60 * 1000 },
+    intakeRead: { limit: 60, windowMs: 60 * 1000 },
+    intakeWrite: { limit: 30, windowMs: 60 * 1000 },
+  },
+} as const;
+
 export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
 
 export const STATE_NAME_TO_CODE: Record<string, string> = {

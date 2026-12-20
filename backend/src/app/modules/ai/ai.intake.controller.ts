@@ -1,7 +1,9 @@
 import { Request, RequestHandler, Response } from "express";
 import httpStatus from "http-status";
+import ApiError from "../../../error/ApiError";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
+import { acquireAiRunSlot, releaseAiRunSlot } from "./ai.guard";
 import {
   approveBursarIntakeDraft,
   extractBursarIntakeDraft,
@@ -24,18 +26,32 @@ const listDrafts: RequestHandler = catchAsync(
 
 const extract: RequestHandler = catchAsync(
   async (req: Request, res: Response) => {
-    const data = await extractBursarIntakeDraft({
-      user: res.locals.user,
-      file: req.file,
-      text: req.body?.text,
-      notes: req.body?.notes,
-    });
-    sendResponse(res, {
-      statusCode: httpStatus.CREATED,
-      success: true,
-      message: "Catalog draft prepared successfully",
-      data,
-    });
+    const actorId = String(res.locals.user?._id || "");
+    const slot = acquireAiRunSlot("bursar-intake", actorId);
+    if (!slot.acquired) {
+      res.setHeader("Retry-After", String(slot.retryAfterSeconds));
+      throw new ApiError(
+        httpStatus.TOO_MANY_REQUESTS,
+        "An intake extraction is already in progress for your account. Please wait for it to finish and try again."
+      );
+    }
+
+    try {
+      const data = await extractBursarIntakeDraft({
+        user: res.locals.user,
+        file: req.file,
+        text: req.body?.text,
+        notes: req.body?.notes,
+      });
+      sendResponse(res, {
+        statusCode: httpStatus.CREATED,
+        success: true,
+        message: "Catalog draft prepared successfully",
+        data,
+      });
+    } finally {
+      releaseAiRunSlot("bursar-intake", actorId, slot.token);
+    }
   }
 );
 

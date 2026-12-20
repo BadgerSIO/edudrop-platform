@@ -1,5 +1,6 @@
 import { NextFunction, Request, RequestHandler, Response } from "express";
 import httpStatus from "http-status";
+import ApiError from "../../../error/ApiError";
 import catchAsync from "../../../shared/catchAsync";
 import sendResponse from "../../../shared/sendResponse";
 import {
@@ -13,12 +14,25 @@ import {
   getLatestAdminConversation,
 } from "./ai.admin.service";
 import { AI_LIMITS } from "./ai.constants";
+import { acquireAiRunSlot, releaseAiRunSlot } from "./ai.guard";
 
 const createRun: RequestHandler = async (
   req: Request,
   res: Response,
   next: NextFunction
 ) => {
+  const actorId = String(res.locals.user?._id || "");
+  const slot = acquireAiRunSlot("admin", actorId);
+  if (!slot.acquired) {
+    res.setHeader("Retry-After", String(slot.retryAfterSeconds));
+    return next(
+      new ApiError(
+        httpStatus.TOO_MANY_REQUESTS,
+        "An Admin Copilot response is already in progress for your account. Please wait for it to finish or stop it, then try again."
+      )
+    );
+  }
+
   let prepared: PreparedAdminRun;
   try {
     const conversationId =
@@ -32,45 +46,48 @@ const createRun: RequestHandler = async (
       conversationId,
     });
   } catch (error) {
+    releaseAiRunSlot("admin", actorId, slot.token);
     return next(error);
   }
 
-  res.status(200);
-  res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-  res.setHeader("Cache-Control", "no-cache, no-transform");
-  res.setHeader("Connection", "keep-alive");
-  res.setHeader("X-Accel-Buffering", "no");
-  if (typeof (res as any).flushHeaders === "function") {
-    (res as any).flushHeaders();
-  }
-  res.write(": connected\n\n");
-
   const abortController = new AbortController();
   let timedOut = false;
+  let overallTimer: NodeJS.Timeout | null = null;
+  let heartbeat: NodeJS.Timeout | null = null;
 
   const onClose = () => {
     if (!res.writableEnded) {
       abortController.abort(new Error("client_closed"));
     }
   };
-  res.on("close", onClose);
-
-  const overallTimer = setTimeout(() => {
-    timedOut = true;
-    abortController.abort(new Error("timeout"));
-  }, AI_LIMITS.overallRunTimeoutMs);
-
-  const heartbeat = setInterval(() => {
-    if (!res.writableEnded && !res.destroyed) {
-      try {
-        res.write(": keep-alive\n\n");
-      } catch {
-        // Connection closed between checks; close handler will abort the run.
-      }
-    }
-  }, AI_LIMITS.heartbeatMs);
 
   try {
+    res.status(200);
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
+    if (typeof (res as any).flushHeaders === "function") {
+      (res as any).flushHeaders();
+    }
+    res.write(": connected\n\n");
+    res.on("close", onClose);
+
+    overallTimer = setTimeout(() => {
+      timedOut = true;
+      abortController.abort(new Error("timeout"));
+    }, AI_LIMITS.overallRunTimeoutMs);
+
+    heartbeat = setInterval(() => {
+      if (!res.writableEnded && !res.destroyed) {
+        try {
+          res.write(": keep-alive\n\n");
+        } catch {
+          // Connection closed between checks; close handler will abort the run.
+        }
+      }
+    }, AI_LIMITS.heartbeatMs);
+
     await streamPreparedAdminRun({
       res,
       prepared,
@@ -78,9 +95,10 @@ const createRun: RequestHandler = async (
       isTimedOut: () => timedOut,
     });
   } finally {
-    clearTimeout(overallTimer);
-    clearInterval(heartbeat);
+    if (overallTimer) clearTimeout(overallTimer);
+    if (heartbeat) clearInterval(heartbeat);
     res.off("close", onClose);
+    releaseAiRunSlot("admin", actorId, slot.token);
     if (!res.writableEnded && !res.destroyed) {
       res.end();
     }
