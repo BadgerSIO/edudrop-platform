@@ -1,0 +1,26 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AiIntakeRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const verifyJWT_1 = __importDefault(require("../../middleware/verifyJWT"));
+const requireRole_1 = __importDefault(require("../../middleware/requireRole"));
+const validateRequest_1 = __importDefault(require("../../middleware/validateRequest"));
+const ai_intake_controller_1 = require("./ai.intake.controller");
+const ai_constants_1 = require("./ai.constants");
+const ai_guard_1 = require("./ai.guard");
+const ai_intake_upload_1 = require("./ai.intake.upload");
+const ai_intake_validation_1 = require("./ai.intake.validation");
+const router = express_1.default.Router();
+router.use(verifyJWT_1.default, (0, requireRole_1.default)("bursar"));
+const intakeReadLimit = (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "intake-read" }, ai_constants_1.AI_HARDENING.rateLimits.intakeRead));
+const intakeExtractLimit = (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "intake-extract" }, ai_constants_1.AI_HARDENING.rateLimits.intakeExtract));
+const intakeWriteLimit = (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "intake-write" }, ai_constants_1.AI_HARDENING.rateLimits.intakeWrite));
+router.get("/", intakeReadLimit, ai_intake_controller_1.AiIntakeController.listDrafts);
+router.post("/extract", intakeExtractLimit, ai_intake_upload_1.uploadIntakeDocument, (0, validateRequest_1.default)(ai_intake_validation_1.AiIntakeValidation.extractZodSchema), ai_intake_controller_1.AiIntakeController.extract);
+router.get("/:id", intakeReadLimit, (0, validateRequest_1.default)(ai_intake_validation_1.AiIntakeValidation.idZodSchema), ai_intake_controller_1.AiIntakeController.getOne);
+router.patch("/:id", intakeWriteLimit, (0, validateRequest_1.default)(ai_intake_validation_1.AiIntakeValidation.updateZodSchema), ai_intake_controller_1.AiIntakeController.update);
+router.post("/:id/approve", intakeWriteLimit, (0, validateRequest_1.default)(ai_intake_validation_1.AiIntakeValidation.idZodSchema), ai_intake_controller_1.AiIntakeController.approve);
+exports.AiIntakeRoutes = router;

@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.PublicChatRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const verifyJWT_1 = __importDefault(require("../../middleware/verifyJWT"));
+const requireRole_1 = __importDefault(require("../../middleware/requireRole"));
+const validateRequest_1 = __importDefault(require("../../middleware/validateRequest"));
+const publicChat_constants_1 = require("./publicChat.constants");
+const publicChat_controller_1 = require("./publicChat.controller");
+const publicChat_guard_1 = require("./publicChat.guard");
+const publicChat_validation_1 = require("./publicChat.validation");
+const router = express_1.default.Router();
+router.get("/status", publicChat_controller_1.PublicChatController.getStatus);
+router.post("/chat", (0, publicChat_guard_1.publicChatRateLimit)("chat", publicChat_constants_1.PUBLIC_CHAT_LIMITS.rateLimits.chatPerMinute, publicChat_constants_1.PUBLIC_CHAT_LIMITS.rateLimits.chatPerDay), (0, validateRequest_1.default)(publicChat_validation_1.PublicChatValidation.chatZodSchema), publicChat_controller_1.PublicChatController.createChatRun);
+router.post("/feedback", (0, publicChat_guard_1.publicChatRateLimit)("feedback", publicChat_constants_1.PUBLIC_CHAT_LIMITS.rateLimits.feedbackPerMinute, publicChat_constants_1.PUBLIC_CHAT_LIMITS.rateLimits.feedbackPerDay), (0, validateRequest_1.default)(publicChat_validation_1.PublicChatValidation.feedbackZodSchema), publicChat_controller_1.PublicChatController.submitFeedback);
+router.get("/admin/overview", verifyJWT_1.default, (0, requireRole_1.default)("admin"), (0, publicChat_guard_1.publicChatRateLimit)("admin-read", 60, 1000), (0, validateRequest_1.default)(publicChat_validation_1.PublicChatValidation.adminOverviewZodSchema), publicChat_controller_1.PublicChatController.getAdminOverview);
+exports.PublicChatRoutes = router;

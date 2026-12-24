@@ -1,0 +1,20 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AiAdminRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const verifyJWT_1 = __importDefault(require("../../middleware/verifyJWT"));
+const requireRole_1 = __importDefault(require("../../middleware/requireRole"));
+const validateRequest_1 = __importDefault(require("../../middleware/validateRequest"));
+const ai_admin_controller_1 = require("./ai.admin.controller");
+const ai_constants_1 = require("./ai.constants");
+const ai_guard_1 = require("./ai.guard");
+const ai_validation_1 = require("./ai.validation");
+const router = express_1.default.Router();
+router.use(verifyJWT_1.default, (0, requireRole_1.default)("admin"));
+router.get("/ops", (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "admin-read" }, ai_constants_1.AI_HARDENING.rateLimits.adminRead)), (0, validateRequest_1.default)(ai_validation_1.AiValidation.adminOverviewZodSchema), ai_admin_controller_1.AiAdminController.getOverview);
+router.get("/conversations/latest", (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "admin-read" }, ai_constants_1.AI_HARDENING.rateLimits.adminRead)), ai_admin_controller_1.AiAdminController.getLatestConversation);
+router.post("/runs", (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "admin-run" }, ai_constants_1.AI_HARDENING.rateLimits.adminRun)), (0, validateRequest_1.default)(ai_validation_1.AiValidation.adminRunZodSchema), ai_admin_controller_1.AiAdminController.createRun);
+exports.AiAdminRoutes = router;

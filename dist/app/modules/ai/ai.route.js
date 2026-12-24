@@ -1,0 +1,24 @@
+"use strict";
+var __importDefault = (this && this.__importDefault) || function (mod) {
+    return (mod && mod.__esModule) ? mod : { "default": mod };
+};
+Object.defineProperty(exports, "__esModule", { value: true });
+exports.AiRoutes = void 0;
+const express_1 = __importDefault(require("express"));
+const verifyJWT_1 = __importDefault(require("../../middleware/verifyJWT"));
+const requireRole_1 = __importDefault(require("../../middleware/requireRole"));
+const validateRequest_1 = __importDefault(require("../../middleware/validateRequest"));
+const ai_controller_1 = require("./ai.controller");
+const ai_admin_route_1 = require("./ai.admin.route");
+const ai_constants_1 = require("./ai.constants");
+const ai_guard_1 = require("./ai.guard");
+const ai_intake_route_1 = require("./ai.intake.route");
+const ai_validation_1 = require("./ai.validation");
+const router = express_1.default.Router();
+router.get("/health", ai_controller_1.AiController.getHealth);
+router.use("/admin", ai_admin_route_1.AiAdminRoutes);
+router.use("/bursar/intake", ai_intake_route_1.AiIntakeRoutes);
+router.post("/runs", verifyJWT_1.default, (0, requireRole_1.default)("donar"), (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "donor-run" }, ai_constants_1.AI_HARDENING.rateLimits.donorRun)), (0, validateRequest_1.default)(ai_validation_1.AiValidation.createRunZodSchema), ai_controller_1.AiController.createRun);
+router.get("/conversations/latest", verifyJWT_1.default, (0, requireRole_1.default)("donar"), (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "donor-read" }, ai_constants_1.AI_HARDENING.rateLimits.donorRead)), ai_controller_1.AiController.getLatestConversation);
+router.post("/feedback", verifyJWT_1.default, (0, requireRole_1.default)("donar", "bursar", "admin"), (0, ai_guard_1.aiRateLimit)(Object.assign({ bucket: "feedback" }, ai_constants_1.AI_HARDENING.rateLimits.feedback)), (0, validateRequest_1.default)(ai_validation_1.AiValidation.submitFeedbackZodSchema), ai_controller_1.AiController.submitFeedback);
+exports.AiRoutes = router;
