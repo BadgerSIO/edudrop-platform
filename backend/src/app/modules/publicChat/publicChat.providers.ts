@@ -433,6 +433,10 @@ export class ClaudePublicChatProvider implements PublicChatProvider {
             input.maxOutputTokens,
             PUBLIC_CHAT_LIMITS.maxOutputTokens
           ),
+          // Keep the fixed 700-token budget for the answer and tool arguments.
+          // Newer Claude models may otherwise spend it on hidden thinking and
+          // truncate a tool call before its arguments are complete.
+          thinking: { type: "disabled" },
           system: input.system,
           messages: mapMessagesToAnthropic(input.messages),
           tools: input.tools.map((tool) => ({

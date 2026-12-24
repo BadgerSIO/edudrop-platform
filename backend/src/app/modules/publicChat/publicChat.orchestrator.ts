@@ -107,6 +107,7 @@ export async function streamPublicChatRun(
   const cards: PublicChatCard[] = [];
   const seenCardIds = new Set<string>();
   let emittedText = false;
+  let pendingTurnBreak = false;
   let finalStatus: StreamPublicChatResult["status"] = "error";
   let errorCode: string | null = null;
 
@@ -116,10 +117,14 @@ export async function streamPublicChatRun(
     if (!delta) return;
     if (!emittedText) {
       emittedText = true;
+      pendingTurnBreak = false;
       send("status", {
         stage: "composing",
         label: PUBLIC_CHAT_STAGE_LABELS.composing,
       });
+    } else if (pendingTurnBreak) {
+      pendingTurnBreak = false;
+      send("token", { delta: "\n\n" });
     }
     send("token", { delta });
   };
@@ -131,6 +136,7 @@ export async function streamPublicChatRun(
 
   try {
     for (let round = 0; round <= PUBLIC_CHAT_LIMITS.maxToolRounds; round += 1) {
+      pendingTurnBreak = emittedText;
       if (signal.aborted) {
         const error = new Error("Aborted");
         error.name = "AbortError";
