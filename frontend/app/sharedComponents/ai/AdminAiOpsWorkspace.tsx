@@ -11,6 +11,7 @@ import {
 import SectionEyebrow from "@/app/sharedComponents/ui/SectionEyebrow";
 import { useAdminAiOps } from "@/app/hooks/useAdminAiOps";
 import AdminOpsOverview from "./AdminOpsOverview";
+import AdminPublicAssistantOps from "./AdminPublicAssistantOps";
 import AdminCopilotWorkspace from "./AdminCopilotWorkspace";
 
 const WORKFLOW_STEPS = [
@@ -157,6 +158,24 @@ export function AdminAiOpsWorkspace() {
           void refresh();
         }}
       />
+
+      <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+        <div className="min-w-0">
+          <h2 className="text-base font-bold tracking-tight text-text-ink">
+            Public Assistant
+          </h2>
+          <p className="mt-0.5 text-[11px] text-text-body/70">
+            Anonymous storefront guide — usage, feedback, top questions, and
+            daily spend cap
+          </p>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-border-subtle bg-white px-2.5 py-1 text-[11px] font-semibold text-text-body">
+          <Sparkles className="h-3 w-3 text-surface-forest" aria-hidden="true" />
+          Public widget
+        </span>
+      </div>
+
+      <AdminPublicAssistantOps />
 
       <div className="flex flex-wrap items-end justify-between gap-2 px-1">
         <div className="min-w-0">
