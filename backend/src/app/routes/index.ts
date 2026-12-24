@@ -15,6 +15,7 @@ import { NotificationRoutes } from "../modules/notification/notification.route";
 import { CMSRoutes } from "../modules/cms/cms.route";
 import { UserRoutes } from "../modules/user/user.route";
 import { AiRoutes } from "../modules/ai/ai.route";
+import { PublicChatRoutes } from "../modules/publicChat/publicChat.route";
 
 const router = express.Router();
 router.use(demoGuard);
@@ -78,6 +79,10 @@ const moduleRoutes = [
   {
     path: "/ai",
     route: AiRoutes,
+  },
+  {
+    path: "/public-chat",
+    route: PublicChatRoutes,
   },
 ];
 

@@ -5,6 +5,7 @@ import Navbar from "../sharedComponents/Navbar";
 import AuthContext from "../context/AuthContext";
 import { NavbarProvider } from "../context/NavContext";
 import NotificationContextProvider from "../context/NotificationContext";
+import PublicAssistantWidget from "../sharedComponents/publicAssistant/PublicAssistantWidget";
 
 export default function MainLayout({
   children,
@@ -20,6 +21,7 @@ export default function MainLayout({
             {children}
             <Footer />
             <Toaster />
+            <PublicAssistantWidget />
           </main>
         </NotificationContextProvider>
       </NavbarProvider>
