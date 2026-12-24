@@ -19,6 +19,7 @@
 - **Bursar Portal (`/bursar-dashboard`)**: Monitor verified campus funding totals, incoming shipment pipeline stages, and Campus Needs fulfillment progress alongside profile/gallery editing, order confirmation, and the school inbox.
 - **Admin Console (`/dashboard`)**: Executive analytics dashboard (KPI strip, `All Active`/`12M`/`6M` Sponsorship Volume Trend, Order Pipeline Donut, ranked `By School`/`By Category` allocation charts, and latest orders) plus full management for partner schools, bursars, catalog products, categories, orders, user accounts, form submissions, **AI Ops (`/dashboard/ai-ops`)**, **Site Content CMS (`/dashboard/site-content`)**, and **Platform Settings (`/dashboard/settings`)**.
 - **Admin AI Ops (`/dashboard/ai-ops`)**: Admin-only control room with AI service health, run/success/latency/token KPIs, a 14-day run-volume chart, mode and tool usage mix, recent runs and feedback review, cross-school bursar intake oversight, and a verified audit trail. Includes a read-only **Admin Copilot** with SSE streaming, live tool-call timeline, and server-verified insight cards for schools, campus needs, intake drafts, orders, and AI runs; administrative changes stay in the existing admin screens.
+- **EduDrop Public Assistant (`Ask EduDrop` storefront widget)**: An anonymous, read-only AI guide mounted on the public `(primary)` pages (closed by default, hidden on login/register/reset/checkout/transaction routes). It answers with live public MongoDB data via server-side tools (`search_products`, `search_schools`, `search_unmet_needs`, `get_school_details`, `search_knowledge`, `recommend_items`), streams friendly tool statuses and replies over SSE, and renders up to 4 server-hydrated cards with internal-only links. The widget includes 4 starter prompts, stop/retry, thumbs feedback, New chat, and `sessionStorage` history with reply-language mirroring; only anonymous run telemetry (sanitized question ≤300 chars, no replies or transcripts) and thumbs ratings are stored. A **Public Assistant** section in Admin AI Ops (`/dashboard/ai-ops`) shows usage, feedback, top tools/questions, and the UTC daily spend cap. Rate limits are 8 questions/min & 60/day per IP, plus a global 250 runs/day and a $0.50/day hard budget cap with conservative reservations and `429`/`Retry-After` / `503` responses.
 - **AI Hardening**: Per-user sliding-window rate limits on AI run, feedback, admin read, and intake endpoints; one active Copilot run or intake extraction per account; upload magic-byte validation for JPG/PNG/WebP/PDF documents; role-scoped server-validated tools; and periodic AI maintenance that prunes audit logs older than 180 days and marks stale runs failed.
 - **In-App Notifications & Portfolio Demo Guard**: Polling notification bell with unread counts and read/dismiss controls; production `demoGuard` middleware with **1-Click Tabbed Demo Sign-In** (`Donor`, `Bursar`, `Admin`), scheduled database/upload resets, and passkey-protected **Owner Mode** unlock.
 
@@ -27,7 +28,7 @@
 ## Tech Stack
 
 - **Frontend (`frontend/`)**: Next.js 16 (App Router, `proxy.ts`), React 19, TypeScript, Tailwind CSS v4, Radix UI, TanStack React Query & React Table, React Hook Form, ApexCharts, jsPDF.
-- **Backend (`backend/`)**: Node.js (`>=20 <25`), Express, TypeScript, MongoDB & Mongoose 8, JWT Authentication (`jsonwebtoken` / `jose`), Multer + Sharp (`.webp` image optimization & EXIF stripping), Nodemailer, Zod validation, Phusion Passenger (`app.js`), and Google Gemini REST (`streamGenerateContent` SSE + function calling + structured JSON output) for EduDrop Copilot, the Bursar Intake Agent, and Admin AI Ops.
+- **Backend (`backend/`)**: Node.js (`>=20 <25`), Express, TypeScript, MongoDB & Mongoose 8, JWT Authentication (`jsonwebtoken` / `jose`), Multer + Sharp (`.webp` image optimization & EXIF stripping), Nodemailer, Zod validation, Phusion Passenger (`app.js`), Google Gemini REST (`streamGenerateContent` SSE + function calling + structured JSON output) for EduDrop Copilot, the Bursar Intake Agent, and Admin AI Ops, and the official Anthropic SDK (`@anthropic-ai/sdk`) for the optional Claude-backed Public Assistant (with a deterministic offline `mock` provider for local dev/tests).
 - **Database Seed (`backend/seed/`)**: **13** pre-populated MongoDB collection snapshots with fictional US partner schools, USD product catalog, CMS content, notifications, and sanitized demo accounts.
 
 ---
@@ -44,12 +45,13 @@
 │   ├── seed/                 # 13 sanitized MongoDB JSON seed collections
 │   ├── src/
 │   │   ├── app/modules/      # Feature modules (admin, ai, auth, bursar, category, cms, donar,
-│   │   │                     # notification, order, product, school, schoolInbox, schoolInfo,
-│   │   │                     # submissions, user)
+│   │   │                     # notification, order, product, publicChat, school, schoolInbox,
+│   │   │                     # schoolInfo, submissions, user)
 │   │   ├── config/           # Environment & runtime mode configuration
 │   │   ├── helper/           # Seed reset, media cleanup, and owner bypass helpers
 │   │   ├── seed.ts           # Database seeding script (npm run seed)
 │   │   └── server.ts         # Server entry point (Port 5000, demo reset & storage GC)
+│   ├── tests/                # node:test + ts-node backend suites (incl. test:public-chat)
 │   └── uploads/              # Static .webp assets served at /uploads
 └── frontend/                 # Next.js 16 App Router application (Port 3000)
     ├── GEMINI.md             # Frontend design tokens & engineering invariants
@@ -87,6 +89,34 @@ To seed the database with the **13** pre-configured collections in `backend/seed
 
 ```bash
 npm run seed
+```
+
+#### EduDrop Public Assistant (storefront `Ask EduDrop` widget)
+
+The Public Assistant is **disabled by default** (`PUBLIC_CHAT_ENABLED=false`). To run it locally with the built-in deterministic mock provider:
+
+```env
+PUBLIC_CHAT_ENABLED=true
+PUBLIC_CHAT_PROVIDER=mock
+```
+
+With these values the “Ask EduDrop” launcher appears on public `(primary)` pages and is hidden on `/login`, `/register`, `/admin-login`, `/bursar-login`, `/forget-reset`, `/checkout`, `/transaction`, and `/monthly-transaction`. The widget checks `GET /api/v1/public-chat/status` (which exposes only `{ enabled }`) and stays closed by default. `GET`/`POST /api/v1/public-chat/chat` streams SSE events (`status`, `token`, `recommendations`, `done`, `error`); `POST /api/v1/public-chat/feedback` records thumbs up/down (`{ runId, rating }`). Only public, read-only data is queried by server-side tools; answers and full transcripts are never stored.
+
+When you are ready to use Claude instead of the mock provider, add your own prepaid **Anthropic API key** to `backend/.env` (never commit it, paste it in chat, or expose it to the browser) and switch providers:
+
+```env
+PUBLIC_CHAT_ENABLED=true
+PUBLIC_CHAT_PROVIDER=claude
+ANTHROPIC_API_KEY=sk-ant-...
+CLAUDE_MODEL=claude-haiku-5-5
+```
+
+Optional tuning: `PUBLIC_CHAT_DAILY_BUDGET_USD` (default `0.50`), `CLAUDE_INPUT_USD_PER_MTOK` (`0.10`), `CLAUDE_OUTPUT_USD_PER_MTOK` (`0.50`), and `PUBLIC_CHAT_ALLOW_MOCK_IN_PRODUCTION` (default `false`; mock is refused in production unless explicitly allowed). The server enforces 8 questions/min and 60/day per IP, a global 250 runs/day, a 1200-character question limit, last 8 history messages, 2 tool rounds (max 4 calls/round), 700 max output tokens, a 45-second timeout, and a UTC daily hard spend cap with conservative budget reservations; exceeded limits return `429` with `Retry-After`, and exhausted budgets or unavailable configuration return `503`. Anthropic usage is estimated from token counts and displayed in Admin AI Ops alongside the daily cap, top tools, top sanitized questions, and feedback score. Keep Anthropic prepaid credit low and monitor the spend cap while testing.
+
+Run the backend Public Assistant automated tests (uses an in-memory MongoDB and does not require local MongoDB or an Anthropic key):
+
+```bash
+npm run test:public-chat
 ```
 
 Start the backend development server:
