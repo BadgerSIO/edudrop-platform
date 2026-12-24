@@ -746,7 +746,7 @@ describe("Public Assistant feedback, budget, admin overview and guards", () => {
     assert.equal(summary.capUsd, 0.003);
   });
 
-  test("global daily run limit returns 429 after 250 reserved runs", async () => {
+  test("global daily run limit returns 429 after 50 reserved runs", async () => {
     config.publicChat.provider = "mock";
     config.publicChat.dailyBudgetUsd = 1;
     for (

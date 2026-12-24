@@ -41,8 +41,9 @@ export const PUBLIC_CHAT_LIMITS = {
   maxReservedInputTokens: 12000,
   rateLimits: {
     chatPerMinute: 8,
-    chatPerDay: 60,
-    globalRunsPerDay: 250,
+    // Tight demo caps: keep anonymous Claude spend minimal and blunt abuse.
+    chatPerDay: 10,
+    globalRunsPerDay: 50,
     feedbackPerMinute: 20,
     feedbackPerDay: 200,
   },
