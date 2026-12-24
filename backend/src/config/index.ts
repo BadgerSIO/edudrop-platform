@@ -3,6 +3,9 @@ import path from "path";
 dotenv.config({ path: path.join(process.cwd(), ".env") });
 
 const parsedResetMinutes = Number(process.env.DEMO_RESET_INTERVAL_MINUTES);
+const parsedPublicChatBudget = Number(process.env.PUBLIC_CHAT_DAILY_BUDGET_USD);
+const parsedClaudeInputPrice = Number(process.env.CLAUDE_INPUT_USD_PER_MTOK);
+const parsedClaudeOutputPrice = Number(process.env.CLAUDE_OUTPUT_USD_PER_MTOK);
 
 const resolveDemoMode = (): boolean => {
   if (process.env.DEMO_MODE === "true") return true;
@@ -50,5 +53,31 @@ export default {
   gemini: {
     apiKey: process.env.GEMINI_API_KEY?.trim() || "",
     model: process.env.GEMINI_MODEL?.trim() || "gemini-3.5-flash-lite",
+  },
+  publicChat: {
+    enabled: process.env.PUBLIC_CHAT_ENABLED === "true",
+    provider:
+      process.env.PUBLIC_CHAT_PROVIDER?.trim().toLowerCase() === "claude"
+        ? ("claude" as const)
+        : ("mock" as const),
+    anthropicApiKey: process.env.ANTHROPIC_API_KEY?.trim() || "",
+    claudeModel: process.env.CLAUDE_MODEL?.trim() || "claude-haiku-5-5",
+    claudePricing: {
+      inputUsdPerMillionTokens:
+        Number.isFinite(parsedClaudeInputPrice) && parsedClaudeInputPrice >= 0
+          ? parsedClaudeInputPrice
+          : 0.1,
+      outputUsdPerMillionTokens:
+        Number.isFinite(parsedClaudeOutputPrice) &&
+        parsedClaudeOutputPrice >= 0
+          ? parsedClaudeOutputPrice
+          : 0.5,
+    },
+    dailyBudgetUsd:
+      Number.isFinite(parsedPublicChatBudget) && parsedPublicChatBudget > 0
+        ? parsedPublicChatBudget
+        : 0.5,
+    allowMockInProduction:
+      process.env.PUBLIC_CHAT_ALLOW_MOCK_IN_PRODUCTION === "true",
   },
 };

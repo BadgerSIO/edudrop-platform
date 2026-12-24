@@ -47,6 +47,10 @@ const SAFE_SANDBOX_MUTATIONS: Array<{ method: string; pattern: RegExp }> = [
 
   // Admin Copilot runs (admin-scoped, read-only platform tools)
   { method: "POST", pattern: /^\/ai\/admin\/runs$/ },
+
+  // Anonymous read-only Public Assistant (grounded in public data; no mutations)
+  { method: "POST", pattern: /^\/public-chat\/chat$/ },
+  { method: "POST", pattern: /^\/public-chat\/feedback$/ },
 ];
 
 const DEMO_MESSAGES = {
